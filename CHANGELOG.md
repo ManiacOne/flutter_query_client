@@ -1,3 +1,39 @@
+## 5.0.1
+
+### Fixed: Android build crash on AGP 9 (`AndroidLibrarySourceSet` cast error)
+
+`5.0.0` failed to build in consuming apps whose applied Android Gradle Plugin
+differed from the version pinned in this plugin's `buildscript` (e.g. an app on
+**AGP 9.1.1** against the plugin's pinned **AGP 9.3.1**):
+
+```
+class ...DefaultAndroidSourceSet_Decorated cannot be cast to class
+com.android.build.api.dsl.AndroidLibrarySourceSet (... different classloaders ...)
+android/build.gradle.kts line: 39
+```
+
+The two AGP copies are loaded by different classloaders, so the decorated
+source-set object from the applied AGP can't be cast to the DSL type the script
+was compiled against. Two fixes:
+
+* **Removed the `sourceSets { getByName("main") { java.srcDirs("src/main/kotlin") } }`
+  block** — the line that threw. AGP's built-in Kotlin already compiles
+  `src/main/kotlin`, so the override was both unnecessary and the crash source.
+* **Gated the Kotlin plugin on `android.builtInKotlin`.** The standalone Kotlin
+  Gradle plugin is now applied only when the consuming app opts out of AGP 9's
+  built-in Kotlin (`android.builtInKotlin=false`) or is on AGP < 9. `jvmTarget`
+  (17) is still configured via `KotlinAndroidProjectExtension`.
+* **Lowered the `buildscript` fallback pins** (AGP `9.3.1→8.12.1`, Kotlin
+  `2.4.20→2.2.0`). The buildscript classpath is only a fallback for
+  standalone/example builds; pinning it at or above a consumer's AGP is what put
+  mismatched AGP-9 DSL types on the script classpath.
+
+Verified against the reported toolchain (AGP 9.1.1 / Gradle 9.3.1 / Kotlin
+2.4.20) with `android.builtInKotlin` both `true` and `false`. No Dart API,
+`pluginClass`, or package-id changes.
+
+---
+
 ## 5.0.0
 
 Flutter 3.50 compatibility release: Android build fix, iOS Swift Package Manager
