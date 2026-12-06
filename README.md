@@ -27,8 +27,27 @@ Handles **fetching, caching, synchronizing, and updating** server state with min
 
 ```yaml
 dependencies:
-  flutter_query_client: ^4.1.0
+  flutter_query_client: ^5.0.1
 ```
+
+---
+
+## Requirements
+
+`flutter_query_client` ships native connectivity detection (an active
+reachability probe on Android and iOS), so it is a Flutter **plugin** rather than
+a pure-Dart package. It targets the toolchain bundled with Flutter 3.50.
+
+| | Minimum |
+|---|---|
+| **Flutter** | `>= 3.50.0` |
+| **Dart** | `>= 3.7` |
+| **Android** | compileSdk 36 · minSdk 24 · AGP 9.x / Gradle 9.3.1+ (as shipped with Flutter 3.50) |
+| **iOS** | deployment target 15.0 · **Swift Package Manager and CocoaPods** both supported |
+
+> On Flutter &lt; 3.50, stay on `4.1.0` — `5.0.0+` requires the Gradle 9 / AGP 9
+> toolchain that Flutter 3.50 mandates. See the [CHANGELOG](CHANGELOG.md) for the
+> full 5.0.0 / 5.0.1 migration notes.
 
 ---
 
@@ -708,8 +727,10 @@ QueryClientProvider(
     initialPageParam: 0,              // first page param (default: 0)
     limit: 20,                        // items per page (default: 20)
     transformError: (error) => AppException.from(error),
-    connectivityEndpoints: [
-      InternetCheckOption(uri: Uri.parse('https://api.example.com/health')),
+    // Native reachability probe targets (TCP connect). Point at your own backend
+    // for the most accurate "online" signal; port defaults to 443.
+    connectivityProbeTargets: [
+      ProbeTarget('api.example.com'),
     ],
     enableLogging: true,
     logLevel: Level.INFO,
@@ -804,6 +825,23 @@ class PostsController extends QueryController<List<Post>, void> {
 | `NetworkMode.online` | Pauses fetching when offline, resumes on reconnect |
 | `NetworkMode.always` | Fetches regardless of network status |
 | `NetworkMode.offlineFirst` | Executes once without network check, then requires connectivity |
+
+"Online" is not just a route check. The native plugin confirms **real**
+reachability with a short TCP probe (so a dead router, captive portal, or an
+emulator with no host internet reads as offline), and re-probes on every OS
+network-path change. Point the probe at your own backend via
+`QueryDefaults.connectivityProbeTargets` for the most accurate signal:
+
+```dart
+QueryDefaults(
+  connectivityProbeTargets: [
+    ProbeTarget('api.example.com'),       // port 443 by default
+    ProbeTarget('api.example.com', 8443), // or a custom port
+  ],
+)
+```
+
+If you set none, it falls back to public anchors (`1.1.1.1:443`, `1.0.0.1:443`).
 
 ---
 
