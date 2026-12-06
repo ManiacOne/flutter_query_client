@@ -1,6 +1,6 @@
 name: flutter_query_client
 description: "A TanStack Query-inspired server state management library for Flutter. Handles caching, background refetching, pagination, mutations, and network-aware fetching out of the box."
-version: 4.1.0
+version: 5.0.0
 repository: https://github.com/ManiacOne/flutter_query_client
 
 topics:
@@ -16,7 +16,7 @@ platforms:
 
 environment:
   sdk: ^3.7.2
-  flutter: ">=1.17.0"
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -43,4 +43,3 @@ dev_dependencies:
   freezed: ^3.0.6
   build_runner: ^2.4.15
   mockito: ^5.4.5
-  build_verify: ^3.1.0

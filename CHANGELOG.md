@@ -1,3 +1,53 @@
+## 5.0.0
+
+Flutter 3.50 compatibility release: Android build fix, iOS Swift Package Manager
+support, and a dependency-resolution fix. No Dart API changes.
+
+### Added: Swift Package Manager support for iOS
+
+The plugin now ships a Swift Package (`ios/flutter_query_client/Package.swift`),
+so apps that have migrated to SPM no longer report
+`The following plugins do not support Swift Package Manager for ios:
+flutter_query_client`. CocoaPods is still supported — both the podspec and the
+Swift Package build from the same `ios/flutter_query_client/Sources/` tree, so
+the two stay in sync.
+
+* The iOS source moved from `ios/Classes/` to
+  `ios/flutter_query_client/Sources/flutter_query_client/` (the shared SPM/pod
+  layout). No source changes.
+* **Minimum iOS deployment target is now 15.0** (was 12.0), matching Flutter
+  3.50's minimum.
+
+### Fixed: `flutter pub get` dependency resolution
+
+Removed the unused `build_verify` dev-dependency. Its old `test`/`analyzer`
+constraints could no longer co-resolve with `freezed ^3.x` + `build_runner`
+under the current pub ecosystem, so a clean `flutter pub get` failed with a
+version-solving error. It was not referenced anywhere in the package.
+
+### Breaking: Android toolchain upgraded for Flutter 3.50+
+
+The Android build now targets the toolchain shipped with Flutter 3.50. Apps on
+Flutter 3.50 were failing to build with a misleading
+`project ':flutter_query_client' does not specify compileSdk in build.gradle`
+error. The real cause was the plugin pinning Kotlin Gradle Plugin `1.9.24` and
+Android Gradle Plugin `8.1.0`, both incompatible with the Gradle 9.x that
+Flutter 3.50 mandates — KGP failed during evaluation, so AGP never saw the
+(already present) `compileSdk`.
+
+* `android/build.gradle` → `android/build.gradle.kts`, aligned with the current
+  Flutter plugin template: **AGP 9.3.1**, **Kotlin 2.4.20**, **compileSdk 36**,
+  **Java 17**, `minSdk` unchanged at 24. The deprecated `kotlinOptions {}` block
+  (removed under AGP 9's default `android.newDsl=true`) is replaced by the
+  top-level `kotlin { compilerOptions { jvmTarget = JVM_17 } }` block.
+* **Minimum Flutter is now `>=3.50.0`.** Flutter 3.50 enforces Gradle `>=9.3.1`,
+  so this release cannot build on older toolchains. Projects still on earlier
+  Flutter should remain on `4.1.0`.
+
+No Dart API changes — this release is purely the Android build configuration.
+
+---
+
 ## 4.1.0
 
 ### Fixed: controller options now correctly override global defaults

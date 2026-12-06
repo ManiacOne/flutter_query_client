@@ -13,10 +13,13 @@ Native iOS implementation reporting real internet connectivity via NWPathMonitor
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'ManiacOne' => 'deepraj@norskhub.no' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*'
+  # Share the same sources as the Swift Package Manager layout so CocoaPods and
+  # SPM stay in sync.
+  s.source_files     = 'flutter_query_client/Sources/flutter_query_client/**/*'
   s.dependency 'Flutter'
-  s.platform         = :ios, '12.0'
+  s.platform         = :ios, '15.0'
 
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
+  # Flutter.framework does not contain a i386 slice.
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.0'
 end
